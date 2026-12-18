@@ -1,0 +1,91 @@
+{
+  "gap": "L-arxiv-problems-rainbow-diamond",
+  "source": "1174287170e19e7314d8688cf295303c14b208a37b8c83c7b3e5e9126ec86b58",
+  "manifest": [
+    {
+      "bytes": 894,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond.lean",
+      "sha256": "a95b7ee1b710341db63db0ad560bf78cdc2b2aeb4df9b8ee67e0b604adc3474e"
+    },
+    {
+      "bytes": 4965,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Averaging.lean",
+      "sha256": "c3aea3ccecb05cecd89048586b61eb5da9196c21b553409f5dbb17a439456681"
+    },
+    {
+      "bytes": 38021,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/BlockGram.lean",
+      "sha256": "ba8b8b2b7c45e041d96e963e1239d6b235686baaa8a4fe5d92aa094d9afa0dbb"
+    },
+    {
+      "bytes": 95084,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/BlockTable0.lean",
+      "sha256": "314a435c6701b3d42ae9471ed6fb312cd7c0cbefab111a3f234f65f3f4810f3a"
+    },
+    {
+      "bytes": 97060,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/BlockTable1.lean",
+      "sha256": "588e51a306e9044bb8c6d057cacc653eb452eae4d107f4d24183639d3653188d"
+    },
+    {
+      "bytes": 96478,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/BlockTable2.lean",
+      "sha256": "c477a6c3bdd4e9063e8bed89eef6bea9a55684b3bad5b6f5733853ab837c59a6"
+    },
+    {
+      "bytes": 32970,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Cone0.lean",
+      "sha256": "22820f3bff5dfc3e1f30a4d78c9557f6476aeb1dc171b32612093705595f0b57"
+    },
+    {
+      "bytes": 32297,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Cone1.lean",
+      "sha256": "5ca103b69e925ea7d3c3e56f1eb80d27811f1a59efe4cbab115aa0f0a7f58cc8"
+    },
+    {
+      "bytes": 32305,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Cone2.lean",
+      "sha256": "651e7f3ec824b3351509fe5507cd40ac9bac71574ff53743768e6954a728ed46"
+    },
+    {
+      "bytes": 27038,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Expansion.lean",
+      "sha256": "3a8a7fb0280c9e25caabe030ce9e11bdb463c0d995e5c142bc7161f8f2b61fd0"
+    },
+    {
+      "bytes": 94753,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/LocalGram.lean",
+      "sha256": "e9d4514e187e9580c03e87a5e7a2377df0ce5abbc4d68eb1b03952bacbb3f5e8"
+    },
+    {
+      "bytes": 43173,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Matching.lean",
+      "sha256": "2aa4df25e2fa5e498b45c2ce7e8b94eac23822a26b7b816041e7a98caf2f6416"
+    },
+    {
+      "bytes": 71974,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Neighborhoods.lean",
+      "sha256": "27655cd8c84233e54f2c2f22d2da47a63e511ef19ab796fea6fc15fde877bfe9"
+    },
+    {
+      "bytes": 1452,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Obstruction.lean",
+      "sha256": "c66f9c704ae88afa815bcec827effd1c834ea20e353863ff2a5287a743555d72"
+    },
+    {
+      "bytes": 39469,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Reduction.lean",
+      "sha256": "e64aafbf30a3bb2ac28260998f046fca5d1b53d903036b07a20ced91d9c43763"
+    },
+    {
+      "bytes": 13829,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Setup.lean",
+      "sha256": "91ac8fb675b1060bb2df17572346db254b00eeded0eb2ee54191323efb976946"
+    },
+    {
+      "bytes": 36639,
+      "path": "lean/Conjectures/ArxivProblems/RainbowDiamond/Symmetrization.lean",
+      "sha256": "66aa6c903646ad0dabab2bc95ffd55eddb2c0db272c80a1dcf212a927ee9ca21"
+    }
+  ]
+}

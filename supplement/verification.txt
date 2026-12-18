@@ -1,0 +1,24 @@
+A  price coefficients [1350738735500000, 1321914736000000, 476500892750000, 75193549750000, 4392414250000]
+  k=2  orbits=3/3  labelings=3/3
+  k=3  orbits=10/10  labelings=27/27
+  k=4  orbits=66/66  labelings=729/729
+  k=5  orbits=792/792  labelings=59049/59049
+B  region 0
+  minimum singleton coefficient 24536066090922
+  k=1  orbits=1/1  labelings=1/1
+  k=2  orbits=4/4  labelings=4/4
+  k=3  orbits=19/20  labelings=61/64
+  k=4  orbits=219/276  labelings=3192/4096
+B  region 1
+  minimum singleton coefficient 15900032561487
+  k=1  orbits=1/1  labelings=1/1
+  k=2  orbits=4/4  labelings=4/4
+  k=3  orbits=19/20  labelings=61/64
+  k=4  orbits=219/276  labelings=3192/4096
+B  region 2
+  minimum singleton coefficient 47320809038220
+  k=1  orbits=1/1  labelings=1/1
+  k=2  orbits=4/4  labelings=4/4
+  k=3  orbits=19/20  labelings=61/64
+  k=4  orbits=219/276  labelings=3192/4096
+PASS: both exact certificates

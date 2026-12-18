@@ -1,0 +1,11 @@
+The project files under Conjectures/ reproduce the 17 Lean proof sources from
+Goldbach Research, contributed under the GitHub account @nero-oss.
+
+Original repository: https://github.com/CGandGameEngineLearner/goldbach-proofs
+Source commit: 133941895d64da8e261004f8dc24e0ae92984ce7
+Task: L-arxiv-problems-rainbow-diamond
+License of the upstream repository: Apache License, Version 2.0 (see LICENSE)
+
+The build configuration pins the dependencies used for this proof.
+Check.lean is a separate verification entry point for this distribution.
+Mathlib and its dependencies are downloaded separately and retain their own licenses.

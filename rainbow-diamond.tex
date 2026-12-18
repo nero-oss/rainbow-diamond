@@ -1,0 +1,881 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=tealref,urlcolor=tealref]{hyperref}
+\definecolor{ink}{HTML}{183553}
+\definecolor{tealref}{HTML}{006C6D}
+\definecolor{warm}{HTML}{A13B19}
+\hypersetup{pdftitle={The sharp maximum-degree bound for rainbow diamond edge coloring},
+pdfsubject={An exact computer-assisted proof of Wang's Conjecture 1.4}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calJ}{\mathcal J}
+\newcommand{\calY}{\mathcal Y}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cut}{\partial_d}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small\sffamily\color{ink}RAINBOW DIAMOND EDGE COLORING\hfill}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{tealref}\small\sffamily\bfseries GRAPH THEORY \enspace / \enspace RESEARCH MANUSCRIPT}
+\hfill{\small\sffamily December 2026}\par
+\smallskip\hrule height .6pt
+\vspace{1.4em}
+\noindent{\color{ink}\LARGE\bfseries The sharp maximum-degree bound for\\[3pt] rainbow diamond edge coloring\par}
+\vspace{1.1em}
+\noindent\textbf{Abstract.}
+Every finite simple graph of maximum degree $d$ admits a proper edge
+coloring with at most $\binom{d+1}{2}$ colors in which every copy of
+$K_4-e$ has five distinct colors. This proves a conjecture of Wang, with
+equality for complete graphs. In a minimal coloring obstruction we first
+find a closed neighborhood whose incident edges have few conflicts with
+the remaining edges. A matching argument then forces a large set of edges,
+many of which conflict with every edge in the set. We prove an expansion
+bound on the underlying vertices and use it to exclude this configuration.
+Two finite counts, on at most five and four vertices respectively, are
+verified by exact integer arithmetic. The proof is formalized in Lean~4.
+
+\section{The extremal problem}
+A \emph{diamond} is the graph obtained by deleting one edge of $K_4$.
+A \emph{D-coloring} of a graph $G$ is a proper edge coloring in which
+every diamond subgraph is rainbow. Copies need not be induced, so a
+$K_4$ contains six diamonds. Write $\chi'_D(G)$ for the minimum number
+of colors in such a coloring.
+
+\begin{theorem}[Wang's Conjecture 1.4]\label{thm:main}
+For every finite simple graph $G$ of maximum degree $d$,
+\[
+                         \chi'_D(G)\le \binom{d+1}{2}.
+\]
+The bound is attained by $K_{d+1}$ for every $d\ge 0$.
+\end{theorem}
+
+Wang~\cite{wang} introduced this parameter, proved the bound for $d\le5$,
+and obtained the general estimate $9d^2/16+d/2$. Tian and Wang~\cite{tian}
+reduced the leading coefficient to $(1-c)9/16$ for an absolute $c>0$
+and sufficiently large $d$. The argument here works uniformly in $d$.
+
+To see why the complete graph is extremal, call two edges
+\emph{conflicting} if they meet or, when disjoint, at least three of the
+four possible edges between their endpoints are present. In the latter
+case, the two given edges and three cross edges form a diamond.
+Conversely, disjoint edges in a diamond have at least three cross
+edges. Thus D-coloring is ordinary vertex coloring of the graph of
+conflicts. In a complete graph every two distinct edges conflict, giving
+the asserted lower bound.
+
+\section{A critical set of edges}\label{sec:local}
+Suppose the upper bound fails. Throughout put
+\[
+ D=d+1,\qquad C=\binom D2=\frac{dD}{2},\qquad
+ \theta=\frac{433d+70}{500d}.
+\]
+Here $d>0$, since an edgeless graph has an empty coloring.
+Choose an inclusion-minimal non-$C$-colorable set $S$ in the conflict
+graph. Write $U=\supp S$ for its set of endpoints. We work in $G[U]$,
+still denoted by $G$, retaining the degree bound $d$. In particular,
+edges of $G$ outside $S$ continue to count as cross edges.
+
+\pagebreak[2]
+Let $B_x=N_G[x]$. Count an edge as conflicting with itself, and write
+$h(e)$ for the number of its conflicts in $S$ with this convention.
+Then $h(e)\ge C+1$ for every $e\in S$, since otherwise a coloring of
+$S\setminus\{e\}$ extends to $e$. For $M\subseteq S$ put
+\[
+ f_M(e)=|\{e'\in S\setminus M:e'\text{ conflicts with }e\}|,\qquad
+ F(M)=\sum_{e\in M} f_M(e).
+\]
+Let $M_u$ be the set of edges of $S$ with at least one endpoint in $B_u$.
+
+\begin{lemma}\label{lem:local}
+We have $d\ge4$ and, for $xy\in S$ and $u\in U$,
+\[
+ C+1\le h(xy)\le 9C/8,\qquad |B_x\cap B_y|>(D+1)/2,\qquad
+ C/2\le |M_u|\le 3C/2.
+\]
+\end{lemma}
+\begin{proof}
+We give the local count underlying the greedy bound in~\cite{wang}.
+Set $K=B_x\cap B_y$, $k=|K|$. Every conflicting edge lies in
+$B_x\cup B_y$ and meets $K$. Each vertex of the union outside $K$
+misses at least one of $x,y\in K$. Counting degrees on $K$, then
+adding the edges leaving $K$ a second time, gives
+\[
+ 2h(xy)\le dk+2(k-1)(D-k)=2C+(D-k)(2k-d-2).
+\]
+This proves the overlap bound. Completing the square gives
+$16h(xy)\le 9d^2+8d-(4k-3d-4)^2$, whence $d^2\ge16$ and $8h(xy)\le9C$.
+
+Take $x=u$ and choose $y$ with $uy\in S$. At most
+$(D-k)(k-1)\le d^2/4$ conflicting edges have an endpoint outside
+$B_u$. Thus more than $C/2$ edges of $S$ lie entirely in $B_u$.
+The sum of $S$-degrees over $B_u$ is at most $dD=2C$ and counts
+each of these internal edges twice. This proves both bounds on $|M_u|$.
+\end{proof}
+
+\heading{Where the gain comes from}
+The local bound still allows more than $C$ conflicts. Instead of coloring
+one edge at a time, we seek to color all of $M_u$ after its complement.
+The following two counting statements isolate the computational part
+of the proof. They will be proved in Sections~\ref{sec:a} and~\ref{sec:b}.
+
+\begin{proposition}[Certificate A]\label{prop:a}
+In the critical setting above,
+\[
+                \sum_{u\in U} F(M_u)<|U|\theta(1-\theta)C^2 .
+\]
+\end{proposition}
+
+For $W\subseteq U$, let $e_G(W)$ count the edges induced by $W$ and put
+$\cut(W)=d|W|-2e_G(W)$. This quantity counts edges leaving $W$ together
+with the unused degree capacity of its vertices.
+
+\begin{proposition}[Certificate B]\label{prop:b}
+Let $d\ge4$ and let $X\subseteq T$ be edge sets of a simple graph of
+maximum degree at most $d$. Suppose each edge of $X$ conflicts with all
+of $T$. With $A=\supp T$ and $n=|A|$, assume
+\begin{align*}
+ D<n\le 3D/2,\qquad &8|T|\le9C,\\
+ \cut(A)\ge (43/320)dD\quad &\text{if }n\le 6D/5 .
+\end{align*}
+Then $2|T|+|X|\le 3\theta C$.
+\end{proposition}
+
+The next two sections explain why these particular inequalities fit
+together. We first describe the consequence of a small conflict boundary,
+then prove the required lower bound for $\cut$ by a second use of the
+same matching argument.
+
+
+\section{Pairing edges before choosing colors}\label{sec:match}
+Let $\varnothing\ne M\subseteq S$. A partition $\calP$ of $M$ into
+singletons and pairs of nonconflicting edges will be called a pairing.
+Take any $C$-coloring of $S\setminus M$, which exists by minimality.
+Each part $P$ can use any color absent from its outside conflicts, so
+at most $c(P)=\sum_{e\in P}f_M(e)$ colors are forbidden to it. Distinct
+available colors for the parts would color $S$. Hall's theorem
+\cite{matching} therefore gives a nonempty $\calY\subseteq\calP$ such that
+\begin{equation}\label{eq:hall}
+ y=|\calY|,\qquad c(P)\ge C+1-y\quad(P\in\calY),\qquad
+ y(C+1-y)\le F(M).
+\end{equation}
+The last inequality also holds for every subfamily satisfying the
+middle condition. We shall use both the size and the location of a
+Hall obstruction.
+
+\begin{lemma}\label{lem:tutte}
+Suppose $|M|\le 3C/2$ and a pairing with the fewest parts has $L>0.86C$
+parts, with $L>0.90C$ if $C=10$. Then there are sets
+$\varnothing\ne X\subseteq T\subseteq M$ such that
+\begin{equation}\label{eq:block}
+ \text{every edge in }X\text{ conflicts with all of }T,\qquad
+ 2|T|+|X|\ge3L.
+\end{equation}
+In particular $L\le |T|\le9C/8$.
+\end{lemma}
+\begin{proof}
+Let $J$ be the graph on $M$ joining distinct nonconflicting edges.
+A minimum pairing comes from a maximum matching in $J$ and leaves
+$2L-|M|$ vertices unmatched. By the Tutte--Berge formula~\cite{matching}
+there is $T\subseteq M$ for which $J[T]$ has $q$ odd components with
+$q-|M\setminus T|=2L-|M|$. Thus $t+q=2L$, where $t=|T|$.
+Let $X$ consist of the isolated vertices of $J[T]$.
+Since $t\ge |X|+3(q-|X|)$, we obtain $|X|\ge3L-2t$.
+
+It remains to show that $X$ is nonempty. Every component has size at
+least $t+1-9C/8$, since a vertex conflicts with itself and with every
+vertex of every other component. If $X$ were empty, we would have
+\[
+ 3L/2\le t\le3C/2,\qquad (2L-t)(t+1-9C/8)-t\le0.
+\]
+The left side is concave in $t$. Its values at the two endpoints are
+\[
+ \frac{L(12L-9C-16)}{16},\qquad
+ \frac{(4L-3C)(3C+8)-24C}{16}.
+\]
+Both are positive for $C\ge16$ by $L>0.86C$. For $C=15$ use $L\ge13$,
+and for $C=10$ use $L\ge10$. These exhaust the possibilities, since
+$C=\binom{d+1}2$ and $d\ge4$. This proves the claim. Any member of
+$X$ now gives $t\le 9C/8$ by Lemma~\ref{lem:local}.
+\end{proof}
+
+\begin{lemma}\label{lem:ordinary}
+If $C/2\le |M|\le3C/2$ and $F(M)<\theta(1-\theta)C^2$, there are
+$\varnothing\ne X\subseteq T\subseteq M$ satisfying
+$2|T|+|X|>3\theta C$, with every edge of $X$ conflicting with all of $T$.
+\end{lemma}
+\begin{proof}
+Set $K=\lfloor\theta C\rfloor$ and $a=C+1-K$. Since
+$0.86<\theta\le0.901$ and $C\ge10$, we have $K\ge3C/4$, $2a\le K$,
+and $F(M)<Ka$. The latter follows by comparing the decreasing function
+$s(C+1-s)$ at $K$ and $\theta C$.
+
+First delete any $e\in M$ with $f_M(e)>K$, updating $M$ after each
+deletion. The decrease in $F$ is at least $2f_M(e)-h(e)>3C/8$,
+since only the former internal conflicts of $e$ can enter the boundary.
+Initially $F(M)<3C|M|/8$, so this process cannot delete all of $M$.
+Retain the notation $M$ for the remaining set.
+
+We claim that every pairing $\calP$ of this set has more than $K$ parts.
+Suppose otherwise. Call a subfamily of size $s$ costly if every part
+in it has cost at least $C+1-s$. No costly family has size in $[a,K]$,
+since $s(C+1-s)\ge aK$ there. Choose a largest costly family $\calJ$
+of size $j<a$, allowing the empty family. There is no nonempty costly
+family of size less than $a$ disjoint from $\calJ$ in $\calP$. Its union
+with $\calJ$ would be costly and would have size less than $2a\le K$.
+
+Split the parts of $\calJ$ into singletons. Apply~\eqref{eq:hall} to
+the resulting pairing and write $y$ for the size of the family found.
+If it uses a split singleton, $C+1-y\le K$. Otherwise it lies in
+$\calP\setminus\calJ$. In either case $y\ge a$, hence $K<y\le K+j$.
+At least $y-2j$ of the costly parts are disjoint from $\calJ$, giving
+\begin{align*}
+ F(M)&\ge j(C+1-j)+(y-2j)(C+1-y)\\
+     &=Ka+(K+j-y)(y-a-j)\ge Ka,
+\end{align*}
+a contradiction. Consequently the minimum number of parts is
+$L>K$, hence $L>\theta C$. For $d=4$ we have $\theta=0.901$.
+Lemma~\ref{lem:tutte} applies and yields the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+Let $0<|M|\le3C/2$. If
+\[
+ f_M(e)\le 3C/8\quad(e\in M),\qquad F(M)\le 21C^2/500,
+\]
+then there are $L,T,X$ as in Lemma~\ref{lem:tutte} and an edge $xy\in X$
+such that
+\[
+     C+1-L\le f_M(xy),\qquad 36(C+1-L)\le d^2 .
+\]
+\end{lemma}
+\begin{proof}
+Use a minimum pairing with $L$ parts. The family from~\eqref{eq:hall}
+has $y>C/4$ since each part costs at most $3C/4$. In fact $y>0.94C$,
+as $s(C+1-s)>21C^2/500$ on $[C/4,0.94C]$ by concavity.
+Apply Lemma~\ref{lem:tutte}. If $L>C$ any member of $X$ suffices.
+
+Assume $L\le C$. An edge in $X$ can only be paired with a member of
+$M\setminus T$. If no singleton from $X$ occurs in $\calY$, then
+\[
+ 3L-2|T|\le |X|\le |M|-|T|+L-y,
+ \qquad 2L+y\le |M|+|T|\le 21C/8 ,
+\]
+contrary to $L\ge y>0.94C$. A singleton in the family gives the first
+inequality. For the second, $C+1-L\le F(M)/y\le 21C/470$.
+This is less than one for $d=4$, and at most $d^2/36$ for $d\ge5$.
+\end{proof}
+
+
+\section{Expansion on the endpoint set}\label{sec:cut}
+\begin{proposition}\label{prop:cut}
+For every $W\subseteq U$ with $D/2\le |W|\le6D/5$,
+\[
+                       \cut(W)>\frac{43}{320}dD.
+\]
+\end{proposition}
+
+We prove this in two steps. A small cut would separate the edges of
+$S$ into two sets with disjoint endpoint sets. For such a separation,
+the special edge supplied by Lemma~\ref{lem:small} gives a contradiction
+by counting missing degrees.
+
+\subsection{Separating the two sides}
+\begin{lemma}\label{lem:separate}
+Suppose at most $z\le43dD/320$ edges of $G$ cross from $W$ to
+$\overline W=U\setminus W$. For $xy\in S$ write
+$a=|B_x\cap W|$ and $b=|B_y\cap W|$. Then either
+\[
+ \min(a,b)>D/2,\quad a+b>5D/4,\qquad\text{or}\qquad
+ \max(a,b)<D/2,\quad a+b<3D/4 .
+\]
+\end{lemma}
+\begin{proof}
+Write $K=B_x\cap B_y$, $r=|K\cap W|$, $t=|K\cap\overline W|$,
+$m=a+b$, $m'=|B_x\cap\overline W|+|B_y\cap\overline W|$.
+Thus $m+m'\le2D$. Among the $h=h(xy)$ conflicting edges let $e,f$
+count those internal to $K\cap W,K\cap\overline W$, respectively.
+A conflicting edge in $W$ meets $K\cap W$, and the union of the two
+neighborhoods has just $m-2r$ vertices of $W$ outside $K$. Consequently
+\begin{equation}\label{eq:sides}
+ h\le e+r(m-2r)+f+t(m'-2t)+z .
+\end{equation}
+Using $e\le\binom r2$ and $f\le\binom t2$ and maximizing the quadratics
+in $r,t$ separately gives
+\[
+ h\le \frac{(m-1/2)^2+(m'-1/2)^2}{6}+z.
+\]
+If $3D/4\le m\le5D/4$, replacing $m'$ by $2D-m$ can only increase
+this bound. Maximizing at the endpoints gives
+\[
+ h\le 17D^2/48-D/3+1/12+43dD/320<C+1.
+\]
+The last gap is $(11D^2-31D+880)/960>0$.
+
+To locate the two endpoints individually, we show that
+\begin{equation}\label{eq:excluded}
+                 m+t\le3D/2,\qquad t\le D/4
+\end{equation}
+cannot hold simultaneously. Under these assumptions $r\ge t$ by
+Lemma~\ref{lem:local}. Count first the conflicts meeting $K\cap W$.
+There are at most $dr-e$ of them. Any remaining conflict must meet
+$K\cap\overline W$, with its other endpoint either there or in the
+part of $B_x\cup B_y$ outside $K$. Thus
+\begin{equation}\label{eq:common}
+         h\le dr-e+f+2t(D-r-t).
+\end{equation}
+Since $rm+tm'\le (r-t)(3D/2-t)+2Dt$, adding four copies of
+\eqref{eq:sides} to one of \eqref{eq:common} and bounding $e,f$ as
+above gives
+\[
+ 10h\le(14D-5)r+(8D-5)t-13r^2-12rt-7t^2+8z.
+\]
+For $u=14D-5$, $v=8D-5$, the maximum of
+$ur+vt-13r^2-12rt-7t^2$ over real $r,t$ is
+$(7u^2-12uv+13v^2)/220$. Hence
+\[
+ 110h\le 43D^2-35D+10+88z<110(C+1),
+\]
+where the last gap is at least $(7D^2-327D+4000)/40>0$.
+This proves the exclusion.
+
+If $m>5D/4$ but $a\le D/2$, then $t\le D-b<D/4$ and
+$m+t\le a+D$, contrary to~\eqref{eq:excluded}. If $m<3D/4$ but
+$a\ge D/2$, then $r\le b<D/4$ and $m'+r\le2D-a$. Apply the same
+exclusion to $\overline W$. Interchanging $x,y$ finishes the proof.
+\end{proof}
+
+\subsection{A separated family cannot realize the matching obstruction}
+\begin{lemma}\label{lem:capacity}
+Under the hypotheses of Lemma~\ref{lem:small}, it is impossible for
+$M$ and $S\setminus M$ to have disjoint endpoint sets.
+\end{lemma}
+\begin{proof}
+Suppose the endpoint sets are disjoint. Take $L,T,X,xy$ given by
+Lemma~\ref{lem:small}. Put
+\[
+ A=\supp T,\quad n=|A|=D+r,\quad g=C-L,\quad b_0=C-|T|,
+ \qquad w=\sqrt{\max\{g+1,0\}}.
+\]
+At first $r$ may be negative. We have $b_0\le g$, $w^2>g$ and
+$6w\le d$. Write $\delta_z=d-\deg_T(z)$ and let $p_z$ count the
+neighbors of $z$ outside $A$. Then
+\begin{equation}\label{eq:total}
+                    \sum_{z\in A}\delta_z=dr+2b_0 .
+\end{equation}
+Every conflict of $xy$ in $S\setminus M$ has both endpoints outside
+$A$. Its endpoints can be ordered as a neighbor of $x$ followed by a
+neighbor of $y$, since at least three cross edges are present.
+Consequently $p_xp_y\ge f_M(xy)\ge w^2$, so $p_x+p_y\ge2w$.
+
+For any $ij\in X$ set $Y_i=A\setminus B_i$, $Y_j=A\setminus B_j$.
+These sets are disjoint and their union is independent in $T$,
+since every edge of $T$ lies in $B_i\cup B_j$ and meets $B_i\cap B_j$.
+Also $|Y_i|\ge r+p_i$ and $|Y_j|\ge r+p_j$.
+A point of $Y_i$ misses all of this union as possible $T$-neighbors
+and also misses $i$, which lies outside the union. Thus every point
+of the union has deficit at least $r+p_i+p_j$.
+
+Apply this to $xy$. We have $r>-w$: if $w=0$, use
+$dr\ge-2b_0>0$, and otherwise $dr\ge-2g>-2w^2$ and $6w\le d$.
+Equation~\eqref{eq:total} now yields
+\begin{align}
+ dr+2b_0&\ge (2r+2w)(r+2w),\nonumber\\
+ (d-6w-2r)r&\ge 4w^2-2b_0>0. \label{eq:r}
+\end{align}
+Therefore $r>0$ and $d>2r$. The set $P=\{z\in A:\delta_z<r\}$
+is nonempty. Otherwise counting an extra $2w$ on $Y_x\cup Y_y$
+would give $dr+2b_0\ge nr+2w(2r+2w)$, impossible since $b_0<w^2$.
+
+Let $B=A\setminus\supp X$ and $b=|B|$. All $G$-nonneighbors in $A$
+of any $z\in P$ lie in $B$, by the deficit bound for $Y_i\cup Y_j$
+above. There are at least $r$ of them, so $b\ge r$. We claim
+\begin{equation}\label{eq:nonx}
+                   |T\setminus X|\ge rd-2r^2-2b_0 .
+\end{equation}
+If $b\ge2r$, count the $T$-edges touching any $2r$ points of $B$.
+There are at least $2rd-(dr+2b_0)-\binom{2r}2$, which suffices.
+
+If $r\le b<2r$, any two points of $P$ have a common nonneighbor
+in $B$, so cannot form an $X$-edge. Moreover $P\setminus B$ is a
+clique in $G$. Put $s=|P\setminus B|$. Count the $T$-edges touching
+$B$ and those internal to $P\setminus B$. Missing clique edges cost
+at most the sum of deficits on $P\setminus B$, and every point outside
+$B\cup P$ has deficit at least $r$. Thus
+\begin{align*}
+ |T\setminus X|&\ge bd-\binom b2+\binom s2-(dr+2b_0)+r(n-b-s)\\
+ &\ge (b-r)d-\binom b2+r(n-b)-r(r+1)/2-2b_0 .
+\end{align*}
+Here $\binom s2-rs\ge-r(r+1)/2$ for integral $s$. The final expression
+is concave in $b$. At $b=r,2r$ its excess over the right side of
+\eqref{eq:nonx} is $r^2+r$ and $rd-3r^2/2+3r/2$, respectively.
+Both are positive, proving~\eqref{eq:nonx}.
+
+Finally~\eqref{eq:block} gives $|T\setminus X|\le3(g-b_0)$.
+Combining this with~\eqref{eq:nonx} and~\eqref{eq:r} gives
+\[
+       3g-b_0\ge rd-2r^2\ge 4w^2-2b_0+6rw .
+\]
+This contradicts $3g+b_0\le4g<4w^2$.
+\end{proof}
+
+
+\begin{proof}[Proof of Proposition~\ref{prop:cut}]
+Suppose $\cut(W)\le43dD/320$. Repeatedly delete a vertex $x$ with
+$|B_x\cap W|\le D/2$. This does not increase $\cut(W)$, since
+$2\deg_{G[W]}(x)\le d$. The size cannot fall below $D/2$, as at size
+$\lfloor D/2\rfloor$ we have
+$\cut(W)\ge |W|(D-|W|)>43dD/320$.
+Retain the name $W$ for the trimmed set and put
+\[
+                    H=\{x\in U: |B_x\cap W|>D/2\}.
+\]
+Then $W\subseteq H$. Every vertex of $H\setminus W$ has more than
+$D/2$ neighbors in $W$. Hence
+\[
+ |H|\le |W|+2\cut(W)/D\le 6D/5+43d/160<3D/2 .
+\]
+Adding these vertices one by one cannot increase $\cut$, so
+$\cut(H)\le43dD/320$.
+
+By Lemma~\ref{lem:separate} no $S$-edge crosses from $H$ to its
+complement. Let $M$ consist of the $S$-edges inside $H$. Since every
+vertex in $W$ supports an edge of $S$, $0<|M|\le d|H|/2\le3C/2$.
+For $x\in H$ let $p_x$ count its neighbors outside $H$. For $xy\in M$,
+Lemma~\ref{lem:separate} gives $p_x+p_y<3D/4$, so the ordering of
+outside edges used in Lemma~\ref{lem:capacity} gives
+\[
+ f_M(xy)\le p_xp_y\le 9D^2/64\le 3C/8,\qquad
+ F(M)\le\tfrac12\Big(\sum_{x\in H}p_x\Big)^2
+       \le\tfrac12\cut(H)^2\le21C^2/500 .
+\]
+This contradicts Lemma~\ref{lem:capacity}.
+\end{proof}
+
+\section{Completion of the graph argument}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{thm:main}, given Propositions~\ref{prop:a} and~\ref{prop:b}]
+Choose $u\in U$ with $F(M_u)<\theta(1-\theta)C^2$ by
+Proposition~\ref{prop:a}. Lemmas~\ref{lem:local} and~\ref{lem:ordinary}
+give $\varnothing\ne X\subseteq T\subseteq M_u$ with every member of
+$X$ conflicting with all of $T$ and
+\begin{equation}\label{eq:strong}
+                        2|T|+|X|>3\theta C .
+\end{equation}
+In particular $|T|>\theta C$. Fix $xy\in X$. Then
+$|T|\le h(xy)\le9C/8$, and $A=\supp T$ lies in $B_x\cup B_y$.
+Writing $n=|A|$, the overlap bound gives $n\le3D/2$.
+
+Also $dn\ge2|T|>\theta dD$, so $n>D/2$. If $n\le D$,
+Proposition~\ref{prop:cut} gives
+\[
+       2|T|\le 2e_G(A)<dn-\frac{43}{320}dD
+            \le \frac{277}{320}dD<\theta dD .
+\]
+Here the small margin $433/500-277/320=3/8000$ is essential.
+Thus $n>D$. The cut hypothesis of Proposition~\ref{prop:b} follows
+from Proposition~\ref{prop:cut} whenever needed. Its conclusion
+contradicts~\eqref{eq:strong}.
+\end{proof}
+
+\section{Exact counting on marked tuples}\label{sec:count}
+We now prove the two counting statements. We use the rooted
+sum-of-squares method familiar from flag algebras~\cite{razborov}.
+All counts here are finite. In particular, the treatment of repeated
+vertices differs between the two calculations.
+
+\heading{Encoding}
+On an ordered $k$-tuple mark each unordered pair of positions by a
+digit, in the order
+\[
+                01,\ 02,12,\ 03,13,23,\ 04,14,24,34 .
+\]
+Use the prefix of length $\binom k2$. For base $b$, the code of the
+digit string $p$ is $\sum_{i\ge0}p_i b^i$, starting at the left.
+A root of length $r$ consists of the first $r$ positions. The
+\emph{extension code} of a further vertex $y$ is the code of its marks
+to root positions $0,\ldots,r-1$, in that order.
+
+\heading{From sums to rows}
+Expand each expression summed over roots into contributions on tuples.
+A term with no extra summation index contributes to the row for the
+root itself. A sum over one or two extra indices contributes to rows
+with one or two positions appended, in the order indicated. We
+collect all contributions at each length $k$ in a polynomial $R_k(p)$.
+If, for every possible $p$, the sum
+\begin{equation}\label{eq:sym}
+                      \sum_{\pi\in\mathfrak S_k}R_k(\pi p)
+\end{equation}
+has nonnegative coefficients, the total over all tuples is nonnegative
+for nonnegative variables. Indeed each permutation is a bijection of
+the tuple domain. This averaging argument works also when positions
+can represent the same vertex. One can sum just the distinct labelings
+in each orbit, since each occurs with the same multiplicity.
+
+\heading{Square terms}
+Each matrix in the data is given as $Q=\sum_\ell w_\ell v_\ell v_\ell^t$
+with $w_\ell\ge0$ integral and $v_\ell$ integral. For a fixed root let
+$c_y$ be the extension code of $y$. With $y,z$ independently ranging
+over the allowed extensions, we add terms of the form
+\begin{equation}\label{eq:square}
+              -\sum_{y,z}Q_{c_y,c_z}
+              =-\sum_\ell w_\ell\left(\sum_y v_\ell[c_y]\right)^2\le0,
+\end{equation}
+multiplied by nonnegative monomials. This gives exact arithmetic even
+when the matrices are singular.
+
+
+\section{Certificate A: a small conflict boundary}\label{sec:a}
+Take ordered tuples of \emph{distinct} vertices in $U$. Mark a pair by
+$0$ for a nonedge, $1$ for an edge of $G$ outside $S$, and $2$ for an
+edge of $S$. Write $b_{ij}$ for the indicator of a positive mark and
+$s_{ij}$ for the indicator of mark $2$. For four distinct positions
+let $Q(ij,uv)$ be the indicator that at least three of
+$b_{iu},b_{iv},b_{ju},b_{jv}$ equal one.
+
+\begin{proof}[Proof of Proposition~\ref{prop:a}]
+Use the variable $z=d-4\ge0$ and the scale $\tau=10^{10}$.
+The file \file{diaf.json} supplies nonnegative-coefficient polynomials
+$D_r(p)$, $H_r(p)$ in $z$, indexed by root length and code. Let $D_1$
+denote the unique one-point polynomial. The following rules specify
+the entire expression whose rows we check.
+
+\heading{Degree terms}
+For each ordered root of length $1\le r\le4$, sum
+\[
+ D_r(p)\left(\sum_{1\le i<r}b_{0i}-d+\sum_{y} b_{0y}\right),
+\]
+where $y$ ranges outside the root. Omit $-dD_1$ for each singleton.
+Before omission the bracket is the degree of vertex $0$ minus $d$,
+so after omission the total is at most $dD_1|U|$.
+
+\heading{Conflict terms}
+For each root of length $r=2,3$ with $s_{01}=1$, add
+\[
+                     H_r(p)\big[dD-2(h(01)-1)\big]\le0.
+\]
+For clarity, the expansion of $2(h(01)-1)$ into levels $r,r+1,r+2$
+is as follows. Each additional index ranges outside the root, and the
+last sum is over ordered distinct indices.
+\begin{align*}
+ & 2\ind_{r=3}(s_{02}+s_{12})\\
+ &\quad+2\sum_y\big(s_{0y}+s_{1y}+\ind_{r=3}s_{2y}Q(01,2y)\big)\\
+ &\quad+\sum_{y\ne v}s_{yv}Q(01,yv).
+\end{align*}
+Terms using position $2$ in the first two lines are omitted for $r=2$.
+The final sum counts both orientations, explaining its coefficient.
+
+\heading{Squares}
+For each three-point root add the terms~\eqref{eq:square} from its
+matrices, multiplied by the indicated powers of $z$. The two
+extensions range independently outside the root. Put the diagonal
+in the four-point row and the off-diagonal in the five-point row.
+
+\pagebreak[2]
+\heading{Boundary terms}
+The following are the only additional contributions to the rows.
+\begin{itemize}
+\item On four points subtract $4\tau d$ if $s_{12}=s_{23}=1$,
+$b_{01}=1$ and $b_{02}=b_{03}=0$.
+\item On five points subtract $\tau d$ if
+$s_{12}=s_{34}=Q(12,34)=1$, $b_{01}+b_{02}\ge1$ and
+$b_{03}=b_{04}=0$.
+\end{itemize}
+Their total is $-4\tau d\sum_u F(M_u)$. Indeed, position $0$ represents
+$u$. An edge of $M_u$ incident to $u$ cannot conflict with an edge
+missing $B_u$, so the positions used are distinct except for a possible
+shared endpoint of the conflicting edges. A shared endpoint determines
+a unique ordering $12,23$. For disjoint edges $12,34$, the four
+orientations all give the same contribution.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,thick,
+  vert/.style={circle,fill=white,draw=ink,inner sep=1.5pt,minimum size=5mm,font=\small}]
+\begin{scope}
+\draw[ink!60] (0,0)--(1.35,0);
+\draw[tealref,line width=1.6pt] (1.35,0)--(2.7,0);
+\draw[warm,line width=1.6pt] (2.7,0)--(4.05,0);
+\foreach \i in {0,...,3} \node[vert] at (1.35*\i,0){\i};
+\node[font=\small] at (2.025,-1.07){Shared endpoint \quad $\times 1$};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\draw[ink!60] (0,0)--(1.5,.63);
+\draw[ink!60] (1.5,.63)--(3.55,.63)--(1.5,-.63)--(3.55,-.63);
+\draw[tealref,line width=1.6pt] (1.5,.63)--(1.5,-.63);
+\draw[warm,line width=1.6pt] (3.55,.63)--(3.55,-.63);
+\foreach \i/\x/\y in {0/0/0,1/1.5/.63,2/1.5/-.63,3/3.55/.63,4/3.55/-.63}
+  \node[vert] at (\x,\y){\i};
+\node[font=\small] at (1.9,-1.07){Disjoint edges \quad $\times 4$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two boundary counts. The first edge (teal) meets $B_0$,
+the second (rust) misses it. Thin lines show one choice of supporting
+adjacencies. Additional adjacencies are allowed subject to the rules above.}
+\label{fig:boundary}
+\end{figure}
+
+\heading{Integer check}
+For $k=2,3,4,5$, the degree of $R_k$ is at most $6-k$. The finite
+check in Section~\ref{sec:verify} gives nonnegative coefficients in
+\eqref{eq:sym} for all ternary patterns. There is no remaining
+one-point term. It follows that
+\[
+               0\le dD_1|U|-4\tau d\sum_{u\in U}F(M_u).
+\]
+For a check on the strict inequality, the coefficients in ascending
+powers of $z$ of
+$\tau(433d+70)(67d-70)D^2-250000 D_1$ are
+\begin{gather*}
+ 1350738735500000,\quad1321914736000000,\quad476500892750000,\\
+ 75193549750000,\quad4392414250000 .
+\end{gather*}
+Thus $D_1<4\tau\theta(1-\theta)C^2$, proving the proposition.
+\end{proof}
+
+
+\section{Certificate B: excluding the dense configuration}\label{sec:b}
+\begin{proof}[Proof of Proposition~\ref{prop:b}]
+Suppose $2|T|+|X|>3\theta C$. Take ordered tuples in $A$,
+now \emph{allowing repetitions}. For $x,y\in A$ define the mark
+\[
+ p_{xy}=\begin{cases}
+  0 & y\notin B_x,\\
+  1 & y\in B_x,\ xy\notin T,\\
+  2 & xy\in T\setminus X,\\
+  3 & xy\in X .
+ \end{cases}
+\]
+A repeated vertex always gives mark $1$.
+For a digit $p$ put $b(p)=\ind_{p>0}$, $i(p)=\ind_{p=1}$,
+$t(p)=\ind_{p\ge2}$ and $\mu(p)=p\,t(p)$, using subscripts for evaluation
+on a pair. In particular,
+\[
+          \sum_{y,v\in A} t_{yv}=2|T|,\qquad
+          \sum_{y,v\in A} \mu_{yv}=2(2|T|+|X|).
+\]
+
+\heading{Forbidden patterns}
+If positions $i,j$ have mark $3$, any third position must have a
+positive link to at least one of $i,j$, since every vertex of $A$
+supports an edge of $T$. If two further positions $u,v$ have mutual
+mark at least $2$, at least three of the four cross marks to $i,j$
+must be positive. These rules apply to distinct \emph{positions},
+including when they carry repeated vertices. For two edges meeting at
+a vertex, the diagonal and the two edge marks already supply three
+positive entries. We omit only patterns violating one of these rules.
+
+\heading{Three parameter regions}
+Introduce a homogenizing coordinate $Z$, evaluated at $1$, and write
+$d=D-Z$. Write $(D,n,Z)$ as a nonnegative combination of three
+columns with coefficients $\lambda_0,\lambda_1,\lambda_2$.
+The choices of columns are given below.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Region & Column 0 & Column 1 & Column 2\\
+\midrule
+0 & $(10,10,0)$ & $(10,12,0)$ & $(10,12,2)$\\
+1 & $(10,12,0)$ & $(10,12,2)$ & $(10,15,0)$\\
+2 & $(10,12,2)$ & $(10,15,0)$ & $(10,15,2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $(u,v)=(10n/D,10/D)$ satisfies $0<v\le2$ and
+$10+v\le u\le15$, since $D\ge5$ and $n\ge D+1$. The three triangles
+in Figure~\ref{fig:cones} cover this domain. Multiply barycentric
+coordinates by $D/10$ to obtain the required $\lambda$'s.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.64cm,y=.94cm,thick]
+\fill[ink!10] (0,0)--(2,0)--(2,2)--cycle;
+\fill[tealref!15] (2,0)--(2,2)--(5,0)--cycle;
+\fill[warm!11] (2,2)--(5,0)--(5,2)--cycle;
+\draw[ink] (0,0)--(5,0)--(5,2)--(2,2)--cycle (2,0)--(2,2)--(5,0);
+\draw[thin,->] (-.16,0)--(5.52,0) node[right] {$u$};
+\draw[thin,->] (0,-.1)--(0,2.46) node[above] {$v$};
+\foreach \x/\s in {0/10,2/12,5/15} \node[below] at (\x,-.03) {\small $\s$};
+\node[left] at (0,2) {\small $2$};
+\draw[thin,dashed,ink!50] (0,2)--(2,2);
+\foreach \x/\y/\s in {1.34/.61/0,3/.61/1,4/1.39/2}
+  \node[ink,font=\sffamily\bfseries] at (\x,\y) {\s};
+\end{tikzpicture}
+\caption{The normalized parameter domain. The small-cut inequality
+is needed only in triangle 0, where $n\le6D/5$.}
+\label{fig:cones}
+\end{figure}
+
+\heading{Root inequalities}
+In a chosen region use \file{diat0.json}, \file{diat1.json} or
+\file{diat2.json}, respectively. For each ordered root of length $r$,
+the following table gives the brackets used by the data. A subscript $0$
+refers to the first root position. Every extra index ranges independently
+over $A$. The number of extra indices is $q$.
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{ccl}
+\toprule
+Key & $q$ & Bracket\\
+\midrule
+$\mathtt N$ & 1 & $\displaystyle\sum_y 1-n$\\
+$\mathtt B$ & 1 & $\displaystyle\sum_y b_{0y}-D$\\
+$\mathtt I$ & 1 & $\displaystyle Z-\sum_y i_{0y}$\\
+$\mathtt H$ & 2 & $\displaystyle 8\sum_{y,v}t_{yv}-9dD$\\
+$\mathtt C$ & 2 & $\displaystyle 320\sum_{y,v}b_{yv}-320Dn+43dD$\\
+$\mathtt M$ & 2 & $\displaystyle 3(433d+70Z)D-500\sum_{y,v}\mu_{yv}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $Z=1$, the first bracket is zero. The next two are nonpositive
+by the degree bound and the diagonal. The fourth follows from
+$8|T|\le9C$. For the fifth use
+$\sum b_{yv}=n+2e_G(A)$ and $\cut(A)\ge43dD/320$ in region 0.
+The key $\mathtt C$ is absent elsewhere. The last bracket is negative by
+our assumption $2|T|+|X|>3\theta C$.
+
+Multiply each bracket by its supplied polynomial in $\lambda_0,\lambda_1,
+\lambda_2$, homogeneous of degree $5-r-q$, with $1\le r\le4-q$.
+Only the zero bracket can have signed coefficients. Add the negative
+squares~\eqref{eq:square} with weights of degree $5-r-2$ for $r=1,2$.
+There is no diagonal correction, since repetitions are allowed.
+This proves that the total is nonpositive.
+
+\heading{Opposite sign}
+The parameter terms of each bracket have degree $q$ and stay at
+level $r$. The remaining sum goes to level $r+q$. Consequently each
+$k$-point row is homogeneous of degree $5-k$. The check in
+Section~\ref{sec:verify} shows that for every allowed pattern the
+coefficients after symmetrization are nonnegative. At level one every
+coefficient is strictly positive. Since $A\ne\varnothing$ and
+$\sum_i\lambda_i=D/10>0$, the total is strictly positive.
+This contradiction proves Proposition~\ref{prop:b}.
+\end{proof}
+
+
+\section{Reproducing the finite checks}\label{sec:verify}
+The four integer tables and the standalone verifier in
+\file{supplement/} form part of the proof. Running
+\file{python verify.py} in that directory requires only the Python
+standard library. No numerical solver is called. The following
+specification also permits an independent implementation.
+
+\heading{Data format}
+Unlisted weights are zero and indices start at zero. Throughout, $p$
+in a record is the integer code of the ordered root.
+\begin{itemize}
+\item In \file{diaf.json} each record $[r,j,p,w]$ under
+\file{D} or \file{H} adds $wz^j$ to the corresponding polynomial.
+A record $[p,j,L]$ under \file{P} is a three-point square at power
+$z^j$. Its list $L$ consists of pairs $[w,v]$ in~\eqref{eq:square}
+with $27$-entry vectors.
+\item In the region files, $[K,r,p,j,w]$ under \file{W} supplies
+weight $w$ for the bracket of key $K$. A record $[r,p,j,L]$ under
+\file{P} gives a square with vectors of length $4^r$ and $q=2$.
+In both cases $j$ indexes the lexicographically ordered weakly
+increasing words of length $5-r-q$ on $\{0,1,2\}$. A word denotes
+the product of the corresponding $\lambda$'s, with no multinomial
+factor. The arrays \file{N}, \file{Z}, \file{A} give the linear forms
+$n,Z,d$. The verifier discards impossible patterns directly and
+does not use the field \file{penalties}.
+\end{itemize}
+
+\heading{Enumeration}
+For each length, generate all strings of $\binom{k}{2}$ digits.
+For each previously unseen string, form its orbit by permuting
+positions, and mark all members seen. Omit an orbit only if it
+violates a forbidden pattern of Section~\ref{sec:b}. Accumulate the
+row over the distinct strings in that orbit and test each coefficient.
+The resulting counts are as follows. The right half applies separately
+in each of the three regions.
+\begin{center}
+\begin{tabular}{crrcrr}
+\toprule
+ &\multicolumn{2}{c}{Certificate A}&&\multicolumn{2}{c}{Certificate B}\\
+\cmidrule{2-3}\cmidrule{5-6}
+$k$ & Strings & Orbits && Allowed strings & Allowed orbits\\
+\midrule
+1 & --- & --- && 1 & 1\\
+2 & 3 & 3 && 4 & 4\\
+3 & 27 & 10 && 61 & 19\\
+4 & 729 & 66 && 3192 & 219\\
+5 & 59049 & 792 && --- & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+All tested coefficients are nonnegative. For certificate B the
+least one-point coefficients in regions $0,1,2$ are, respectively,
+\[
+      24536066090922,\qquad15900032561487,\qquad47320809038220 .
+\]
+These strictly positive margins and the polynomial check in
+Section~\ref{sec:a} are the only strict coefficient checks required.
+
+\heading{A row by hand}
+Consider the two-point row of certificate A on an edge of $G$ outside
+$S$ (mark $1$). The one-point degree term gives $D_1$, and the
+two-point root gives $(1-d)D_2(1)$. No conflict, boundary or square
+term contributes at this mark. Substituting $d=4+z$ gives
+\[
+             R_2(1)=D_1-(3+z)D_2(1)=1+79255486z+8596z^2.
+\]
+For example, the constant term is $351393045058-3\cdot117131015019=1$.
+The coefficients of $z^3$ and $z^4$ vanish exactly. This cancellation
+illustrates the role of the integer weights.
+
+\heading{Formal verification}
+The supplementary Lean development targets Lean~4.36.0. Its entry
+theorem is \file{Conjectures.ArxivProblems.RainbowDiamond}.
+The theorem quantifies over finite simple graphs, assigns each edge
+a color in $\mathrm{Fin}\binom{d+1}{2}$, and asserts properness and
+the disjoint-edge condition from Section~1. The conflict relation
+makes the latter equivalent to the rainbow requirement.
+
+The formal proof derives the matching obstruction from Tutte's theorem.
+The files \file{Matching.lean} and \file{Neighborhoods.lean} give the
+combinatorial reductions. The two checks are exposed as
+\file{RD.fvalid} and \file{RD.tvalid}, and \file{RD.main} combines
+them. The Lean files contain their own integer tables. They use
+symmetry pruning and zero-on-graphs penalties for impossible patterns,
+whereas the short Python verifier enumerates complete orbits and skips
+those patterns. Neither route needs an optimizer to verify the result.
+
+\heading{Provenance and disclosure}
+This manuscript describes the computer-assisted proof recorded for
+Goldbach Research problem \file{L-arxiv-problems-rainbow-diamond}.
+AI assistance was used in developing the argument, producing the
+formalization, writing verification code and preparing the exposition.
+The supplement includes the 17 Lean source files and a manifest of
+their SHA-256 digests.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{matching}
+L.~Lov\'asz and M.~D.~Plummer.
+\emph{Matching Theory}. AMS Chelsea Publishing, 2009.
+
+\bibitem{razborov}
+A.~A.~Razborov.
+\href{https://doi.org/10.2178/jsl/1203350785}{Flag algebras}.
+\emph{Journal of Symbolic Logic} \textbf{72} (2007), 1239--1282.
+
+\bibitem{tian}
+L.~Tian and R.~Wang.
+A stronger upper bound on the D-chromatic index.
+\arxiv{2609.01875}, 2026.
+
+\bibitem{wang}
+R.~Wang.
+Proper edge coloring with rainbow diamonds.
+\arxiv{2606.06831}, 2026.
+\end{thebibliography}
+\end{document}
